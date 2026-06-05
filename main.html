@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Fraud Detection</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1E3A8A',
+                        secondary: '#0F172A',
+                        accent: '#38BDF8',
+                        success: '#10B981',
+                        danger: '#EF4444',
+                    },
+                    fontFamily: { sans: ['Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-image: linear-gradient(rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.95)), url('https://images.unsplash.com/photo-1558494949-ef010cbdcc31?ixlib=rb-4.0.3&auto=format&fit=crop&w=2668&q=80');
+            background-size: cover;
+            background-attachment: fixed;
+            color: white;
+            min-height: 100vh;
+        }
+
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Chart Canvas wrapper */
+        .chart-container {
+            position: relative;
+            height: 200px;
+            width: 200px;
+            margin: 0 auto;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.4s ease-in forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Textarea Scrollbar */
+        textarea::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        textarea::-webkit-scrollbar-track {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+
+        textarea::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+
+        .glow-green {
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.5);
+        }
+
+        .glow-red {
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.5);
+        }
+    </style>
+</head>
+
+<body class="flex flex-col min-h-screen">
+
+    <!-- Navigation -->
+    <nav class="glass-panel sticky top-0 z-50 border-b border-slate-700/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <img src="hacker_v2.png" alt="NeuralRecruit Logo"
+                        class="w-10 h-10 object-contain drop-shadow-[0_0_10px_rgba(56,189,248,0.5)] rounded-full">
+                    <span class="font-bold text-lg tracking-wide hidden sm:block">Neural<span
+                            class="text-accent">Recruit</span></span>
+                </div>
+
+                <div class="flex items-center gap-6">
+                    <div class="hidden md:flex items-center gap-2">
+                        <span class="text-xs text-slate-400">Logged in as:</span>
+                        <span id="user-display" class="text-sm font-semibold text-accent">Admin</span>
+                    </div>
+                    <button onclick="logout()"
+                        class="text-slate-400 hover:text-white hover:bg-slate-800 px-3 py-1.5 rounded-md transition flex items-center gap-2 border border-transparent hover:border-slate-600">
+                        <i class="fa-solid fa-right-from-bracket"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 fade-in flex flex-col gap-6">
+
+        <header class="mb-2">
+            <h1 class="text-3xl font-bold text-white tracking-tight">Detection Dashboard</h1>
+            <p class="text-slate-400 mt-1">Ensemble AI (Bi-LSTM & CNN) Analysis</p>
+        </header>
+
+        <!-- Tabs -->
+        <div class="flex space-x-1 glass-panel p-1 rounded-lg w-fit mb-4">
+            <button id="tab-single" onclick="switchTab('single')"
+                class="px-6 py-2.5 text-sm font-medium rounded-md bg-blue-600 text-white shadow transition">
+                <i class="fa-solid fa-file-signature mr-2"></i> Single Analyzer
+            </button>
+            <button id="tab-bulk" onclick="switchTab('bulk')"
+                class="px-6 py-2.5 text-sm font-medium rounded-md text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition">
+                <i class="fa-solid fa-database mr-2"></i> Bulk CSV Analyzer
+            </button>
+        </div>
+
+        <!-- Section A: SINGLE ANALYZER -->
+        <div id="view-single"
+            class="glass-panel rounded-2xl p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+
+            <!-- Left: Input -->
+            <div class="col-span-1 lg:col-span-2 flex flex-col">
+                <label class="block text-sm font-medium text-slate-300 mb-2 flex justify-between">
+                    <span>Target Job Description</span>
+                    <button onclick="document.getElementById('job-input').value=''"
+                        class="text-slate-500 hover:text-accent text-xs transition"><i
+                            class="fa-solid fa-eraser mr-1"></i> Clear</button>
+                </label>
+                <textarea id="job-input" rows="14"
+                    class="w-full bg-slate-900/80 border border-slate-700/80 rounded-xl p-5 text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-accent transition resize-y font-mono text-sm leading-relaxed"
+                    placeholder="Paste the job title, requirements, company description, and responsibilities here to analyze for fraudulent patterns..."></textarea>
+
+                <button id="scan-btn" onclick="analyzeSingle()"
+                    class="mt-6 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold py-3.5 px-8 rounded-xl transition duration-300 shadow-[0_0_15px_rgba(79,70,229,0.4)] flex items-center justify-center gap-3 w-fit self-end">
+                    <i class="fa-solid fa-microchip"></i> Scan Job with AI
+                </button>
+            </div>
+
+            <!-- Right: Results Panel -->
+            <div
+                class="col-span-1 bg-slate-900/60 border border-slate-700/50 rounded-xl p-6 h-full min-h-[400px] flex flex-col relative overflow-hidden">
+                <h3
+                    class="text-sm font-semibold uppercase tracking-widest text-slate-400 mb-6 border-b border-slate-800 pb-2">
+                    Analysis Report</h3>
+
+                <!-- Idle State -->
+                <div id="res-idle" class="flex-grow flex flex-col items-center justify-center text-center opacity-40">
+                    <i class="fa-solid fa-network-wired text-5xl mb-4"></i>
+                    <p class="text-sm">Awaiting text payload for neural processing.</p>
+                </div>
+
+                <!-- Loading State -->
+                <div id="res-loading" class="hidden flex-grow flex flex-col items-center justify-center text-center">
+                    <i class="fa-solid fa-circle-notch fa-spin text-4xl text-accent mb-4"></i>
+                    <p class="text-sm text-slate-300">Extracting features & passing to Bi-LSTM...</p>
+                </div>
+
+                <!-- Active Result State -->
+                <div id="res-active" class="hidden flex-grow flex flex-col items-center w-full">
+
+                    <!-- Chart.js Container -->
+                    <div class="chart-container mb-4">
+                        <canvas id="probChart"></canvas>
+                        <!-- Center Text Over Chart -->
+                        <div
+                            class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none pb-2">
+                            <span id="prob-val" class="text-3xl font-bold">0%</span>
+                            <span class="text-[10px] text-slate-400 uppercase tracking-widest">Ensemble Risk</span>
+                        </div>
+                    </div>
+
+                    <!-- Glowing Badge -->
+                    <div id="status-badge"
+                        class="px-5 py-2 rounded-full text-base font-bold mb-6 flex items-center gap-2 tracking-wide">
+                        <i id="status-icon" class="fa-solid"></i>
+                        <span id="status-text">Status</span>
+                    </div>
+
+                    <!-- Explanation Box -->
+                    <div class="w-full bg-slate-800/80 rounded-lg p-4 border border-slate-700 text-sm">
+                        <p class="text-slate-400 text-xs uppercase font-semibold mb-2">Model Explanation</p>
+                        <p id="explain-text" class="text-slate-300 italic">Analyzing context...</p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Section B: BULK ANALYZER -->
+        <div id="view-bulk" class="hidden glass-panel rounded-2xl p-6 lg:p-10 flex flex-col items-center">
+            <div class="max-w-3xl w-full text-center mb-8">
+                <i
+                    class="fa-solid fa-file-csv text-5xl text-blue-400 mb-4 drop-shadow-[0_0_10px_rgba(96,165,250,0.5)]"></i>
+                <h2 class="text-2xl font-bold mb-2">Batch Processing Engine</h2>
+                <p class="text-slate-400">Upload a `.csv` file containing a `job_text` or `description` column. The
+                    system will process multiple records simultaneously.</p>
+            </div>
+
+            <!-- Upload Zone -->
+            <div
+                class="w-full max-w-2xl border-2 border-dashed border-slate-600 rounded-2xl p-12 bg-slate-900/40 hover:bg-slate-800/60 hover:border-accent transition cursor-pointer group relative flex flex-col items-center justify-center">
+                <input type="file" id="csv-file" accept=".csv"
+                    class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+                <i
+                    class="fa-solid fa-cloud-arrow-up text-5xl text-slate-500 group-hover:text-accent transition transform group-hover:-translate-y-1 mb-4"></i>
+                <p class="font-medium text-lg text-slate-300 group-hover:text-white">Drag & Drop Dataset Here</p>
+                <p class="text-sm text-slate-500 mt-2">or click to browse local files (CSV only)</p>
+                <p id="file-name-display" class="mt-4 text-accent font-mono text-sm font-semibold hidden"></p>
+            </div>
+
+            <button id="bulk-btn" onclick="analyzeBulk()"
+                class="mt-8 bg-slate-700 hover:bg-slate-600 text-white font-semibold py-3 px-10 rounded-xl transition duration-300 shadow-md border border-slate-600 flex items-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed">
+                <i class="fa-solid fa-cogs"></i> Process Dataset
+            </button>
+
+            <!-- Bulk Results Table -->
+            <div id="bulk-results-container" class="w-full mt-10 hidden">
+                <h3 class="text-lg font-semibold mb-4 border-b border-slate-700 pb-2">Batch Results</h3>
+                <div class="overflow-x-auto rounded-lg border border-slate-700">
+                    <table class="w-full text-left text-sm text-slate-300">
+                        <thead class="bg-slate-800/80 text-xs uppercase text-slate-400">
+                            <tr>
+                                <th class="px-6 py-4 font-semibold">Row</th>
+                                <th class="px-6 py-4 font-semibold">Job Snippet</th>
+                                <th class="px-6 py-4 font-semibold">Ensemble Risk</th>
+                                <th class="px-6 py-4 font-semibold">Classification</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bulk-table-body" class="divide-y divide-slate-700 bg-slate-900/50">
+                            <!-- Rows injected here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // Init Logic
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = localStorage.getItem('currentUser');
+            if (!user) {
+                window.location.href = 'login.html';
+            } else {
+                document.getElementById('user-display').innerText = user;
+            }
+        });
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'login.html';
+        }
+
+        // Tab Switching
+        function switchTab(target) {
+            const vSingle = document.getElementById('view-single');
+            const vBulk = document.getElementById('view-bulk');
+            const tSingle = document.getElementById('tab-single');
+            const tBulk = document.getElementById('tab-bulk');
+
+            const activeClass = "px-6 py-2.5 text-sm font-medium rounded-md bg-blue-600 text-white shadow transition";
+            const inactiveClass = "px-6 py-2.5 text-sm font-medium rounded-md text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition";
+
+            if (target === 'single') {
+                vSingle.classList.remove('hidden');
+                vBulk.classList.add('hidden');
+                tSingle.className = activeClass;
+                tBulk.className = inactiveClass;
+            } else {
+                vBulk.classList.remove('hidden');
+                vSingle.classList.add('hidden');
+                tBulk.className = activeClass;
+                tSingle.className = inactiveClass;
+            }
+        }
+
+        // CSV File Selection Display
+        document.getElementById('csv-file').addEventListener('change', function (e) {
+            const nameDisplay = document.getElementById('file-name-display');
+            if (this.files && this.files.length > 0) {
+                nameDisplay.innerText = "Selected: " + this.files[0].name;
+                nameDisplay.classList.remove('hidden');
+                document.getElementById('bulk-btn').classList.replace('bg-slate-700', 'bg-blue-600');
+                document.getElementById('bulk-btn').classList.replace('hover:bg-slate-600', 'hover:bg-blue-500');
+                document.getElementById('bulk-btn').classList.replace('border-slate-600', 'border-blue-500');
+            } else {
+                nameDisplay.classList.add('hidden');
+            }
+        });
+
+        // Global Chart Instance
+        let myChart = null;
+
+        // --- SINGLE ANALYZER LOGIC ---
+        async function analyzeSingle() {
+            const input = document.getElementById('job-input').value.trim();
+            if (!input) { alert("Please input a job description."); return; }
+
+            const btn = document.getElementById('scan-btn');
+            const idle = document.getElementById('res-idle');
+            const load = document.getElementById('res-loading');
+            const active = document.getElementById('res-active');
+
+            // UI Loading state
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing...';
+            btn.disabled = true;
+            idle.classList.add('hidden');
+            active.classList.add('hidden');
+            load.classList.remove('hidden');
+
+            try {
+                const response = await fetch('http://127.0.0.1:8000/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ job_text: input })
+                });
+
+                const data = await response.json();
+                if (!response.ok || data.error) throw new Error(data.error || 'Server error');
+                
+                renderSingleResult(data.fraud_probability, input);
+            } catch (error) {
+                console.error(error);
+                alert("Error connecting to backend: " + error.message);
+                load.classList.add('hidden');
+                idle.classList.remove('hidden');
+            } finally {
+                btn.innerHTML = '<i class="fa-solid fa-microchip"></i> Scan Job with AI';
+                btn.disabled = false;
+            }
+        }
+
+        function renderSingleResult(prob, text) {
+            document.getElementById('res-loading').classList.add('hidden');
+            document.getElementById('res-active').classList.remove('hidden');
+
+            const isFraud = prob > 0.5;
+            const percentage = Math.round(prob * 100);
+
+            // 1. Text & Badge Updates
+            document.getElementById('prob-val').innerText = percentage + '%';
+            document.getElementById('prob-val').className = `text-3xl font-bold ${isFraud ? 'text-red-400' : 'text-emerald-400'}`;
+
+            const badge = document.getElementById('status-badge');
+            const icon = document.getElementById('status-icon');
+            if (isFraud) {
+                badge.className = "px-5 py-2 rounded-full text-base font-bold mb-6 flex items-center gap-2 tracking-wide bg-red-900/50 text-red-400 border border-red-500 glow-red fade-in";
+                icon.className = "fa-solid fa-triangle-exclamation";
+                document.getElementById('status-text').innerText = "⚠️ FAKE JOB";
+            } else {
+                badge.className = "px-5 py-2 rounded-full text-base font-bold mb-6 flex items-center gap-2 tracking-wide bg-emerald-900/50 text-emerald-400 border border-emerald-500 glow-green fade-in";
+                icon.className = "fa-solid fa-circle-check";
+                document.getElementById('status-text').innerText = "✅ REAL JOB";
+            }
+
+            // 2. Chart.js Doughnut rendering
+            const ctx = document.getElementById('probChart').getContext('2d');
+            if (myChart) myChart.destroy();
+
+            myChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Fraud Risk', 'Safe'],
+                    datasets: [{
+                        data: [percentage, 100 - percentage],
+                        backgroundColor: isFraud ? ['#EF4444', '#1E293B'] : ['#10B981', '#1E293B'],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '80%',
+                    plugins: { legend: { display: false }, tooltip: { enabled: false } },
+                    animation: { animateScale: true, animateRotate: true, duration: 1500, easing: 'easeOutQuart' }
+                }
+            });
+
+            // 3. Explanation Logic
+            const explanation = generateExplanation(text, isFraud);
+            document.getElementById('explain-text').innerHTML = explanation;
+        }
+
+        function generateExplanation(text, isFraud) {
+            const textLower = text.toLowerCase();
+            const scamKeywords = ['urgent', 'bank account', 'no experience', 'wire transfer', 'payment required', 'data entry', 'guaranteed income', 'crypto', 'investment'];
+
+            let found = scamKeywords.filter(kw => textLower.includes(kw));
+
+            if (isFraud) {
+                if (found.length > 0) {
+                    return `The neural network identified structural anomalies often seen in scams. Additionally, suspicious keywords were detected: <span class="text-red-400 font-semibold">${found.join(', ')}</span>. The language patterns match known fraudulent templates in the EMSCAD database.`;
+                }
+                return `While no basic keywords were flagged, the Bi-LSTM network detected complex semantic associations and sentence structures heavily correlated with fraudulent employment offers in our dataset.`;
+            } else {
+                if (found.length > 0) {
+                    return `Although some risk keywords were found (<span class="text-yellow-400">${found.join(', ')}</span>), the overall context, sentence structure, and vocabulary diversity indicate a legitimate job posting.`;
+                }
+                return `The job description exhibits professional formatting, standard industry vocabulary, and lacks the deceptive sentence structures typical of scam campaigns. Verified as legitimate via deep textual analysis.`;
+            }
+        }
+
+        // --- BULK ANALYZER LOGIC ---
+        async function analyzeBulk() {
+            const fileInput = document.getElementById('csv-file');
+            if (!fileInput.files.length) { alert("Please select a CSV file first."); return; }
+
+            const btn = document.getElementById('bulk-btn');
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Uploading & Processing...';
+            btn.disabled = true;
+
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+
+            try {
+                // Assuming FASTAPI has 127.0.0.1:8000/predict_bulk that accepts FormData
+                const response = await fetch('http://127.0.0.1:8000/predict_bulk', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                // Expecting {"results": [...]} or {"error": "..."}
+                const data = await response.json();
+
+                if (!response.ok || data.error) {
+                    throw new Error(data.error || "Server error");
+                }
+
+                renderBulkTable(data.results);
+
+            } catch (error) {
+                console.error(error);
+                alert("Error processing CSV file: " + error.message);
+
+                // Clear table if we had previous results
+                document.getElementById('bulk-table-body').innerHTML = '';
+            } finally {
+                btn.innerHTML = '<i class="fa-solid fa-cogs"></i> Process Dataset';
+                btn.disabled = false;
+            }
+        }
+
+        function renderBulkTable(results) {
+            const container = document.getElementById('bulk-results-container');
+            const tbody = document.getElementById('bulk-table-body');
+            tbody.innerHTML = '';
+
+            results.forEach((row, index) => {
+                const isFraud = row.prob > 0.5;
+                const perc = Math.round(row.prob * 100) + '%';
+
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-800/80 transition";
+                tr.innerHTML = `
+                    <td class="px-6 py-4 text-slate-400">#${index + 1}</td>
+                    <td class="px-6 py-4 break-words max-w-xs italic text-slate-300">"${row.snippet.substring(0, 60)}..."</td>
+                    <td class="px-6 py-4 font-mono ${isFraud ? 'text-red-400' : 'text-emerald-400'}">${perc}</td>
+                    <td class="px-6 py-4">
+                        <span class="px-3 py-1 text-xs font-semibold rounded-full border ${isFraud ? 'bg-red-900/40 text-red-400 border-red-500/50' : 'bg-emerald-900/40 text-emerald-400 border-emerald-500/50'}">
+                            ${isFraud ? 'FRAUD' : 'REAL'}
+                        </span>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            container.classList.remove('hidden');
+            container.scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+
+</html>

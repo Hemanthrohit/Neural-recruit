@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authentication Gateway | NeuralRecruit</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            400: '#60a5fa',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            /* High-quality Unsplash image related to neural networks/data centers with dark gradient overlay */
+            background-image: linear-gradient(rgba(15, 23, 42, 0.85), rgba(15, 23, 42, 0.95)), url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+        }
+
+        .glass-card {
+            background-color: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 25px rgba(37, 99, 235, 0.25);
+        }
+
+        .input-glass {
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .input-glass:focus {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-color: #3b82f6;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
+            outline: none;
+        }
+
+        .form-section {
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .hidden-form {
+            opacity: 0;
+            pointer-events: none;
+            position: absolute;
+            transform: translateY(20px);
+            visibility: hidden;
+        }
+
+        .active-form {
+            opacity: 1;
+            pointer-events: auto;
+            position: relative;
+            transform: translateY(0);
+            visibility: visible;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex items-center justify-center p-4 text-slate-200 antialiased overflow-hidden">
+
+    <div id="toast"
+        class="fixed top-6 right-6 transform transition-all duration-300 translate-x-full opacity-0 px-6 py-4 rounded-lg shadow-lg z-50 flex items-center gap-3 border border-white/10 backdrop-blur-md">
+        <i id="toast-icon" class="fas fa-info-circle text-xl"></i>
+        <p id="toast-msg" class="font-medium text-sm"></p>
+    </div>
+
+    <div class="w-full max-w-sm relative mt-[-2rem]">
+        <div
+            class="absolute -top-12 -left-12 w-32 h-32 bg-brand-500 rounded-full mix-blend-multiply filter blur-2xl opacity-20 animate-pulse">
+        </div>
+        <div class="absolute -bottom-12 -right-12 w-32 h-32 bg-cyan-500 rounded-full mix-blend-multiply filter blur-2xl opacity-20 animate-pulse"
+            style="animation-delay: 1s;"></div>
+
+        <div class="glass-card rounded-2xl w-full p-8 relative z-10 overflow-hidden">
+
+            <div class="text-center mb-8">
+                <div class="flex justify-center mb-4">
+                    <img src="hacker_v2.png" alt="NeuralRecruit Logo"
+                        class="w-24 h-24 object-contain drop-shadow-[0_0_15px_rgba(56,189,248,0.5)] rounded-full">
+                </div>
+                <h1 class="text-2xl font-bold tracking-tight text-white">NeuralRecruit</h1>
+                <p class="text-sm text-slate-400 mt-1">Enterprise Fraud Detection</p>
+            </div>
+
+            <div class="relative w-full min-h-[380px]">
+
+                <form id="login-form" class="form-section active-form w-full left-0 top-0">
+                    <h2 class="text-lg font-semibold text-white mb-5 flex items-center"><i
+                            class="fas fa-lock text-brand-400 mr-2 text-sm"></i> Secure Login</h2>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1 uppercase tracking-wider">Email
+                                Address</label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i class="fas fa-envelope text-slate-500"></i>
+                                </div>
+                                <input type="email" id="login-email" required placeholder="name@university.edu"
+                                    class="w-full pl-10 pr-4 py-3 rounded-xl input-glass text-white placeholder-slate-500 text-sm focus:ring-0">
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label
+                                    class="block text-xs font-medium text-slate-400 uppercase tracking-wider">Password</label>
+                            </div>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i class="fas fa-key text-slate-500"></i>
+                                </div>
+                                <input type="password" id="login-password" required placeholder="••••••••"
+                                    class="w-full pl-10 pr-10 py-3 rounded-xl input-glass text-white placeholder-slate-500 text-sm focus:ring-0">
+                                <button type="button"
+                                    class="password-toggle absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-slate-300 transition-colors focus:outline-none">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit"
+                        class="w-full mt-7 bg-gradient-to-r from-brand-600 to-cyan-600 hover:from-brand-500 hover:to-cyan-500 text-white font-medium py-3 px-4 rounded-xl shadow-[0_0_15px_rgba(37,99,235,0.4)] hover:shadow-[0_0_20px_rgba(37,99,235,0.6)] transition-all duration-300 transform hover:-translate-y-0.5 flex justify-center items-center gap-2">
+                        <span>Authenticate</span>
+                        <i class="fas fa-arrow-right text-sm"></i>
+                    </button>
+
+                    <div class="flex items-center my-5">
+                        <div class="flex-grow border-t border-slate-600/50"></div>
+                        <span class="px-3 text-slate-400 text-xs font-medium uppercase tracking-wider">Or</span>
+                        <div class="flex-grow border-t border-slate-600/50"></div>
+                    </div>
+
+                    <div id="g_id_onload"
+                         data-client_id="633516621976-ncvqnd9trknkqmr3h92i8f67e0i6rudr.apps.googleusercontent.com"
+                         data-context="signin"
+                         data-ux_mode="popup"
+                         data-callback="handleGoogleLogin"
+                         data-auto_prompt="false">
+                    </div>
+                    
+                    <div class="g_id_signin w-full flex justify-center"
+                         data-type="standard"
+                         data-shape="rectangular"
+                         data-theme="outline"
+                         data-text="signin_with"
+                         data-size="large"
+                         data-logo_alignment="left">
+                    </div>
+
+                    <div class="mt-6 text-center text-sm text-slate-400">
+                        New personnel? <button type="button" id="show-register"
+                            class="text-brand-400 font-medium hover:text-brand-300 hover:underline transition-all">Request
+                            access</button>
+                    </div>
+                </form>
+
+                <form id="register-form" class="form-section hidden-form w-full left-0 top-0">
+                    <h2 class="text-lg font-semibold text-white mb-5 flex items-center"><i
+                            class="fas fa-user-plus text-cyan-400 mr-2 text-sm"></i> Register Personnel</h2>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label
+                                class="block text-xs font-medium text-slate-400 mb-1 uppercase tracking-wider">Organizational
+                                Email</label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i class="fas fa-id-card text-slate-500"></i>
+                                </div>
+                                <input type="email" id="reg-email" required placeholder="name@university.edu"
+                                    class="w-full pl-10 pr-4 py-3 rounded-xl input-glass text-white placeholder-slate-500 text-sm focus:ring-0">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1 uppercase tracking-wider">Create
+                                Access Key</label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i class="fas fa-shield-alt text-slate-500"></i>
+                                </div>
+                                <input type="password" id="reg-password" required placeholder="Min 8 characters"
+                                    minlength="8"
+                                    class="w-full pl-10 pr-10 py-3 rounded-xl input-glass text-white placeholder-slate-500 text-sm focus:ring-0">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit"
+                        class="w-full mt-7 bg-gradient-to-r from-cyan-600 to-brand-600 hover:from-cyan-500 hover:to-brand-500 text-white font-medium py-3 px-4 rounded-xl shadow-[0_0_15px_rgba(8,145,178,0.4)] hover:shadow-[0_0_20px_rgba(8,145,178,0.6)] transition-all duration-300 transform hover:-translate-y-0.5 flex justify-center items-center gap-2">
+                        <span>Provision Account</span>
+                        <i class="fas fa-check-circle text-sm"></i>
+                    </button>
+
+                    <div class="mt-6 text-center text-sm text-slate-400">
+                        Already authorized? <button type="button" id="show-login"
+                            class="text-cyan-400 font-medium hover:text-cyan-300 hover:underline transition-all">Return
+                            to login</button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+
+        <div class="text-center mt-6 text-xs text-slate-500 font-medium tracking-widest uppercase">
+            NeuralRecruit V2.0 &bull; Secure Gateway
+        </div>
+    </div>
+
+    <script>
+        // --- Global Toast Function (Moved outside so Google callback can use it) ---
+        function showToast(message, type = 'error') {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-msg');
+            const iconEl = document.getElementById('toast-icon');
+
+            msgEl.textContent = message;
+            toast.className = 'fixed top-6 right-6 transform transition-all duration-300 translate-x-full opacity-0 px-6 py-4 rounded-lg shadow-lg z-50 flex items-center gap-3 border backdrop-blur-md';
+
+            if (type === 'error') {
+                toast.classList.add('bg-rose-900/80', 'border-rose-500/50', 'text-rose-100');
+                iconEl.className = 'fas fa-exclamation-circle text-rose-400 text-xl';
+            } else if (type === 'success') {
+                toast.classList.add('bg-emerald-900/80', 'border-emerald-500/50', 'text-emerald-100');
+                iconEl.className = 'fas fa-check-circle text-emerald-400 text-xl';
+            }
+
+            // Show after tiny delay so browser computes transition
+            setTimeout(() => {
+                toast.classList.remove('translate-x-full', 'opacity-0');
+                toast.classList.add('translate-x-0', 'opacity-100');
+            }, 10);
+
+            setTimeout(() => {
+                toast.classList.add('translate-x-full', 'opacity-0');
+                toast.classList.remove('translate-x-0', 'opacity-100');
+            }, 3500);
+        }
+
+        // --- Google Authentication Handlers ---
+        function decodeJwtResponse(token) {
+            let base64Url = token.split('.')[1];
+            let base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+            let jsonPayload = decodeURIComponent(window.atob(base64).split('').map(function(c) {
+                return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+            }).join(''));
+            return JSON.parse(jsonPayload);
+        }
+
+        // Attached to window so the Google Identity script can find it
+        window.handleGoogleLogin = function(response) {
+            try {
+                // Decode the Google JWT
+                const responsePayload = decodeJwtResponse(response.credential);
+                const userEmail = responsePayload.email;
+
+                showToast(`Google Auth Successful! Welcome ${userEmail}`, 'success');
+                
+                // Save session state to localStorage
+                localStorage.setItem('currentUser', userEmail);
+                
+                // Redirect
+                setTimeout(() => { window.location.href = 'ack.html'; }, 1000);
+            } catch (error) {
+                showToast('Google Sign-In failed. Please try again.');
+                console.error("JWT Decode Error:", error);
+            }
+        };
+
+        // --- Standard Auth Logic ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+            if (!localStorage.getItem('users')) {
+                const initialUsers = {
+                    'admin@university.edu': 'admin123'
+                };
+                localStorage.setItem('users', JSON.stringify(initialUsers));
+            }
+
+            // Elements
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            const showRegisterBtn = document.getElementById('show-register');
+            const showLoginBtn = document.getElementById('show-login');
+
+            // --- UI Interactions ---
+            showRegisterBtn.addEventListener('click', () => {
+                loginForm.classList.remove('active-form');
+                loginForm.classList.add('hidden-form');
+                setTimeout(() => {
+                    registerForm.classList.remove('hidden-form');
+                    registerForm.classList.add('active-form');
+                    document.getElementById('login-email').value = '';
+                    document.getElementById('login-password').value = '';
+                }, 100);
+            });
+
+            showLoginBtn.addEventListener('click', () => {
+                registerForm.classList.remove('active-form');
+                registerForm.classList.add('hidden-form');
+                setTimeout(() => {
+                    loginForm.classList.remove('hidden-form');
+                    loginForm.classList.add('active-form');
+                    document.getElementById('reg-email').value = '';
+                    document.getElementById('reg-password').value = '';
+                }, 100);
+            });
+
+            // Password Visibility Toggle
+            document.querySelectorAll('.password-toggle').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    const input = this.previousElementSibling;
+                    const icon = this.querySelector('i');
+                    if (input.type === 'password') {
+                        input.type = 'text';
+                        icon.classList.remove('fa-eye');
+                        icon.classList.add('fa-eye-slash');
+                    } else {
+                        input.type = 'password';
+                        icon.classList.remove('fa-eye-slash');
+                        icon.classList.add('fa-eye');
+                    }
+                });
+            });
+
+            // --- Business Logic ---
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const email = document.getElementById('login-email').value.trim();
+                const password = document.getElementById('login-password').value;
+
+                if (!emailRegex.test(email)) {
+                    showToast('Please enter a valid email address format.');
+                    return;
+                }
+
+                const users = JSON.parse(localStorage.getItem('users') || '{}');
+
+                if (users[email] && users[email] === password) {
+                    showToast('Authentication successful. Redirecting...', 'success');
+                    localStorage.setItem('currentUser', email);
+                    setTimeout(() => { window.location.href = 'ack.html'; }, 1000);
+                } else {
+                    showToast('Invalid credentials or unauthorized personnel.');
+                }
+            });
+
+            registerForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const email = document.getElementById('reg-email').value.trim();
+                const password = document.getElementById('reg-password').value;
+
+                if (!emailRegex.test(email)) {
+                    showToast('Please enter a valid email format.');
+                    return;
+                }
+
+                if (password.length < 8) {
+                    showToast('Access key must be at least 8 characters long.');
+                    return;
+                }
+
+                const users = JSON.parse(localStorage.getItem('users') || '{}');
+
+                if (users[email]) {
+                    showToast('This email is already provisioned. Return to login.');
+                    return;
+                }
+
+                users[email] = password;
+                localStorage.setItem('users', JSON.stringify(users));
+
+                showToast('Account provisioned! Initializing session...', 'success');
+                localStorage.setItem('currentUser', email);
+                setTimeout(() => { window.location.href = 'ack.html'; }, 1000);
+            });
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acknowledgements - Fraud Detection</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-image: linear-gradient(rgba(15, 23, 42, 0.85), rgba(15, 23, 42, 0.95)), url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?ixlib=rb-4.0.3&auto=format&fit=crop&w=2072&q=80');
+            background-size: cover;
+            background-attachment: fixed;
+            color: white;
+            min-height: 100vh;
+        }
+
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.4);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .glow-btn {
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .glow-btn:hover {
+            box-shadow: 0 0 30px rgba(56, 189, 248, 0.8);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+
+<body class="flex items-center justify-center p-4">
+
+    <div class="glass-panel w-full max-w-3xl rounded-2xl p-10 fade-in relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-cyan-500 to-blue-600"></div>
+
+        <div class="text-center mb-10">
+            <h1 class="text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400 pb-2">
+                Acknowledgements</h1>
+            <p class="text-slate-400 mt-2">Final Year Project Contributions & Resources</p>
+        </div>
+
+        <div class="space-y-8">
+            <div
+                class="flex gap-5 items-start p-6 rounded-xl bg-slate-900/40 border border-slate-700/50 hover:border-slate-500 transition">
+                <div
+                    class="w-14 h-14 bg-slate-800 rounded-full flex items-center justify-center shrink-0 border border-slate-600 text-blue-400 shadow-lg">
+                    <i class="fa-solid fa-building-columns text-2xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-semibold text-white mb-2">University & Faculty Guides</h3>
+                    <p class="text-slate-300 leading-relaxed text-sm">We express our deepest gratitude to our project
+                        guides and faculty members for their continuous support, technical mentorship, and invaluable
+                        feedback that made the development of this Bi-LSTM Neural Network possible.</p>
+                </div>
+            </div>
+
+            <div
+                class="flex gap-5 items-start p-6 rounded-xl bg-slate-900/40 border border-slate-700/50 hover:border-slate-500 transition">
+                <div
+                    class="w-14 h-14 bg-slate-800 rounded-full flex items-center justify-center shrink-0 border border-slate-600 text-emerald-400 shadow-lg">
+                    <i class="fa-solid fa-database text-2xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-semibold text-white mb-2">EMSCAD Dataset</h3>
+                    <p class="text-slate-300 leading-relaxed text-sm">This system is trained resulting in high-accuracy
+                        predictions thanks to the <span class="text-white font-medium">Employment Scam Aegean Dataset
+                            (EMSCAD)</span>. We formally thank the researchers who compiled and published this benchmark
+                        public dataset containing real and fraudulent job postings.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-12 flex justify-center pt-6 border-t border-slate-700/50">
+            <a href="main.html"
+                class="glow-btn bg-gradient-to-r from-blue-600 to-cyan-600 text-white font-bold py-4 px-10 rounded-full flex items-center gap-3">
+                Proceed to Main Dashboard <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Redirect if not logged in
+        if (!localStorage.getItem('currentUser')) {
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+
+</html>
